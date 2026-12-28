@@ -48,7 +48,7 @@ canvas{image-rendering:pixelated}
 #pause>div{background:var(--panel);box-shadow:0 0 0 4px var(--line);padding:20px 24px;width:min(400px,100%)}
 #pause h2{margin:0 0 8px;font-size:44px;line-height:1}
 #pause>div{max-height:100%;overflow-y:auto}
-#pause h3{margin:6px 0 8px;font-size:24px;font-weight:400}
+#pA[hidden],#pB[hidden]{display:none}#pbk{position:sticky;bottom:0;margin-top:14px}
 .set{display:grid;grid-template-columns:minmax(0,1fr) 44px 64px 44px;align-items:center;background:var(--row);margin-bottom:6px;padding-left:12px;text-align:left}
 .set button{height:44px;font-size:32px;color:var(--sun)}.set b{text-align:center;font-weight:400;font-size:24px}
 #menu{display:none;position:absolute;inset:0;z-index:5;overflow-y:auto;background:linear-gradient(#0e182826,#0e182800 40%,#0e182866)}
@@ -90,7 +90,7 @@ kbd{display:none;font:inherit;font-size:.8em;line-height:1;margin-left:10px;padd
 <div id="card" hidden></div><div id="unl" role="status" hidden></div>
 <div id="bnm"></div>
 <div id="bar" role="toolbar" aria-label="Inventario"></div>
-<div id="pause" hidden><div><h2>In pausa</h2><button class="buy wide" id="rs">Riprendi</button><button class="buy no wide" id="tm">Menu principale</button><div id="p1"><button class="buy no wide" id="fs">Schermo intero</button><button class="buy no wide" id="ins2" hidden>Installa sul computer</button></div><h3>Impostazioni</h3><div id="p2"><div id="sets"></div></div><div id="p3"><div id="mv1"><button class="buy no wide" id="cpg">Copia la partita</button><button class="buy no wide" id="inc">Carica una partita copiata</button><div id="inb" hidden><textarea id="ita" rows="3" aria-label="Codice della partita" placeholder="Incolla qui il codice" spellcheck="false"></textarea><button class="buy wide" id="ild">Carica: sostituisce questa</button></div><p id="cpm" role="status"></p></div></div><p id="pk"></p><p>È tutto fermo, anche la fabbrica.</p></div></div>
+<div id="pause" hidden><div><div id="pA"><h2>In pausa</h2><button class="buy wide" id="rs">Riprendi</button><button class="buy no wide" id="popt">Impostazioni</button><button class="buy no wide" id="tm">Menu principale</button><p>È tutto fermo, anche la fabbrica.</p></div><div id="pB" hidden><h2>Impostazioni</h2><div id="p2"><div id="sets"></div></div><div id="p1"><button class="buy no wide" id="fs">Schermo intero</button><button class="buy no wide" id="ins2" hidden>Installa sul computer</button></div><div id="p3"><div id="mv1"><button class="buy no wide" id="cpg">Copia la partita</button><button class="buy no wide" id="inc">Carica una partita copiata</button><div id="inb" hidden><textarea id="ita" rows="3" aria-label="Codice della partita" placeholder="Incolla qui il codice" spellcheck="false"></textarea><button class="buy wide" id="ild">Carica: sostituisce questa</button></div><p id="cpm" role="status"></p></div></div><p id="pk"></p><button class="buy wide" id="pbk">Indietro</button></div></div></div>
 <div id="menu"><canvas id="logo" role="img" aria-label="Fish Farmer"></canvas>
 <div id="m0"><button class="mb hot" id="mgo"><span>Riprendi</span><small id="mgs"></small></button><button class="mb" id="mnew">Nuova partita</button><button class="mb" id="mopt">Impostazioni</button></div>
 <div id="m1" class="mp" hidden><h2>Ricominciare da zero?</h2><p id="mq"></p><button class="mb hot" id="mno">No, tieni la partita</button><button class="mb red" id="myes">Sì, cancella e ricomincia</button></div>
@@ -548,10 +548,10 @@ function down(x){audio();if(slp)return;held=true;
 function up(){held=false;if(st=='charge'){pw=Math.max(pw,.12);const q=aim(pw);if(!q)return go('idle');bob={x:q[0]+(R()-.5)*.3,z:q[1]+(R()-.5)*.3,y:0,far:pw,px:P.x,py:P.y};go('fly');hiss(.45,.5,500,2400)}else if(st=='wait'&&tS>.4&&holdT>.7)reelIn()}
 let holdT=0;
 function hookUp(){const g=pickG(bnk()),i=pickFish(bob.far,g),wf=R()**1.6,f=LOCS[g].fish[i];cur={i,wf,kg:lerp(f[5],f[6],wf),loc:g,name:f[0]}}
-function land1(){perfect=onPf();S.fg++;if(perfect){S.mx=Math.round(S.mx*10+1)/10;S.bx=Math.max(S.bx,S.mx)}const v=fishVal(cur.i,cur.wf,cur.loc);cur.v=v;const id=cur.loc+'_'+cur.i,o=S.f[id];cur.nw=!o;cur.rec=o&&cur.kg>o[1];S.f[id]=[(o?o[0]:0)+1,Math.max(o?o[1]:0,cur.kg)];giveF({l:cur.loc,i:cur.i,wf:+cur.wf.toFixed(3),kg:cur.kg,v});S.n++;S.st=perfect?S.st+1:0;S.dry[cur.loc]=cur.nw?0:(S.dry[cur.loc]||0)+1;
- splash(bob.x,bob.z,16);splashS(.8);const k=[0,1,2,4,6][cur.i];for(let j=0;j<=2+k/2;j++)tone(392*2**(SCALE[j]/12),.5,.1,'triangle',j*.09);if(perfect){tone(1175,.25,.06,'triangle',.3);tone(1568,.4,.06,'triangle',.4)}
+function land1(){perfect=onPf();S.fg++;if(perfect){S.mx=Math.round(S.mx*10+1)/10;S.bx=Math.max(S.bx,S.mx)}const m0=S.mx;if(!perfect)S.mx=1;const v=fishVal(cur.i,cur.wf,cur.loc);cur.v=v;const id=cur.loc+'_'+cur.i,o=S.f[id];cur.nw=!o;cur.rec=o&&cur.kg>o[1];S.f[id]=[(o?o[0]:0)+1,Math.max(o?o[1]:0,cur.kg)];giveF({l:cur.loc,i:cur.i,wf:+cur.wf.toFixed(3),kg:cur.kg,v});S.n++;S.st=perfect?S.st+1:0;S.dry[cur.loc]=cur.nw?0:(S.dry[cur.loc]||0)+1;
+ splash(bob.x,bob.z,16);splashS(.8);if(!perfect&&m0>1.04)[523,392].forEach((q,j)=>tone(q,.18,.06,'triangle',.45+j*.14));const k=[0,1,2,4,6][cur.i];for(let j=0;j<=2+k/2;j++)tone(392*2**(SCALE[j]/12),.5,.1,'triangle',j*.09);if(perfect){tone(1175,.25,.06,'triangle',.3);tone(1568,.4,.06,'triangle',.4)}
  go('catch');const kg=cur.kg<1?Math.round(cur.kg*1000)+' g':dec(cur.kg)+' kg';
- $('card').innerHTML=`<h2>${cur.name}</h2><p><span style="color:${RC[cur.i]}">${RAR[cur.i]}</span>, ${kg}</p><strong>Vale ${nf(v)}</strong><p class="mxl${perfect?' pf':''}">${perfect?'Perfetto! Moltiplicatore '+xN(S.mx):S.mx>1.04?'Moltiplicatore '+xN(S.mx)+', come prima':'Buona presa'}</p><p>${[cur.nw&&done(cur.loc)?'Banco completo: '+gN1(cur.loc)+'!':'',cur.nw?'Nuova specie! +3% su tutto':'',cur.rec?'Nuovo record di peso':'',].filter(Boolean).slice(0,1).join('<br>')||'Tocca per prenderlo in mano'}</p>`;save()}
+ $('card').innerHTML=`<h2>${cur.name}</h2><p><span style="color:${RC[cur.i]}">${RAR[cur.i]}</span>, ${kg}</p><strong>Vale ${nf(v)}</strong><p class="mxl${perfect?' pf':''}">${perfect?'Perfetto! Moltiplicatore '+xN(S.mx):m0>1.04?'Presa gialla: moltiplicatore a ×1':'Buona presa'}</p><p>${[cur.nw&&done(cur.loc)?'Banco completo: '+gN1(cur.loc)+'!':'',cur.nw?'Nuova specie! +3% su tutto':'',cur.rec?'Nuovo record di peso':'',].filter(Boolean).slice(0,1).join('<br>')||'Tocca per prenderlo in mano'}</p>`;save()}
 function flyT(t){if(document.querySelectorAll('.fly').length>3)return;const e=document.createElement('div');e.className='fly';e.textContent=t;$('scene').append(e);setTimeout(()=>e.remove(),1600)}
 function sell(){calmT=.4;tone(494,.1,.1);$('card').hidden=true;cur=null;bob=null;go('idle');save()}
 const toSell=()=>hbIt().filter(b=>!b.r).concat(nearS?.k=='fm'?nearS.q:[]);
@@ -1170,15 +1170,16 @@ const SETS=[['vol','Volume'],['sm','Sensibilità mouse'],['sp','Sensibilità con
 const setsUI=()=>{mkCode();for(const[k]of SETS){const e=$('v-'+k);if(e)e.textContent=Math.round(S[k]*100)+'%'}};
 const mG=()=>S.mute?0:.85*S.vol;
 function setSens(k,d){S[k]=cl(Math.round((S[k]+d*.1)*10)/10,k=='vol'?0:.2,k=='vol'?1:4);if(k=='vol'){if(mas)mas.gain.value=mG();if(S.vol>0&&menu&&AC?.state=='running')tone(620,.08,.09,'square')}setsUI();save()}
-const pList=()=>(menu?mPan==0?[$('mgo'),$('mnew'),$('mopt')]:mPan==1?[$('mno'),$('myes')]:[...$('sets').children,$('fs'),$('ins2'),$('mbk')]:[$('rs'),$('tm'),$('fs'),$('ins2'),...$('sets').children]).filter(e=>e&&!e.hidden);
+const pList=()=>(menu?mPan==0?[$('mgo'),$('mnew'),$('mopt')]:mPan==1?[$('mno'),$('myes')]:[...$('sets').children,$('fs'),$('ins2'),$('mbk')]:pPan?[...$('sets').children,$('fs'),$('ins2'),$('pbk')]:[$('rs'),$('popt'),$('tm')]).filter(e=>e&&!e.hidden);
 function pMark(){document.querySelectorAll('#pause [data-sel],#menu [data-sel]').forEach(e=>delete e.dataset.sel);const e=pList()[psel-1];if(e){e.dataset.sel=1;e.scrollIntoView({block:'nearest'})}}
 function pMove(d){const n=pList().length;psel=psel?(psel-1+d+n)%n+1:d>0?1:n;pMark()}
 function pAdj(d){const e=pList()[psel-1];if(e?.dataset.k)setSens(e.dataset.k,d)}
 function pGo(){const e=pList()[psel-1];if(menu){const b=e||mPan<2&&pList()[0];if(b&&!b.dataset.k)b.click();return}if(!e||e.id=='rs')setPause(false);else if(!e.dataset.k)e.click()}
 $('sets').innerHTML=SETS.map(([k,n])=>`<div class="set" data-k="${k}"><span>${n}</span><button data-n="${k}" data-d="-1" aria-label="Riduci ${n.toLowerCase()}">−</button><b id="v-${k}"></b><button data-n="${k}" data-d="1" aria-label="Aumenta ${n.toLowerCase()}">+</button></div>`).join('');
+let pPan=0;function pauP(i){pPan=i;psel=0;$('pA').hidden=!!i;$('pB').hidden=!i;if(i)setsUI();if(pad.on)psel=i?1:2;pMark();$('pause').firstElementChild.scrollTop=0}
 let menu=false,mPan=0,mP=null,paused=false,pauseAt=0,relAt=-1e9,redraw=1;
 function freeM(){relAt=performance.now();if(document.pointerLockElement)document.exitPointerLock()}
-function setPause(on){if(menu||on==paused||on&&!$('off').hidden)return;paused=on;S.pz=on;pauseAt=performance.now();$('pause').hidden=!on;keys={};joy=look=null;jsUI();fbD=null;edge=0;mx=null;held=false;
+function setPause(on){if(menu||on==paused||on&&!$('off').hidden)return;paused=on;S.pz=on;pauseAt=performance.now();pauP(0);$('pause').hidden=!on;keys={};joy=look=null;jsUI();fbD=null;edge=0;mx=null;held=false;
  psel=0;pMark();setsUI();
  if(on){if(st=='charge')go('idle');freeM();$('pk').innerHTML=pc?$('keys').innerHTML:'Levetta a sinistra per camminare: spingila oltre il bordo per correre. Dito a destra per guardare. Il tasto giallo pesca, posa e usa.';AC?.suspend();save()}else{document.activeElement?.blur?.();last=performance.now();if(AC&&!document.hidden)AC.resume();if(mode=='walk'||lkd)grab();lkd=false;save()}act()}
 /* ---------- menu principale: dietro gira il molo vero ---------- */
@@ -1199,6 +1200,7 @@ function setMenu(on){if(on==menu)return;if(on){if(st=='charge')go('idle');freeM(
 // si riparte da zero: restano solo le impostazioni
 function wipe(){const e=S.ep+1,o=S;S=fresh();rsUp();slot=0;barK='';beltMap();S.ep=e;for(const[k]of SETS)S[k]=o[k];S.mute=o.mute;brk=null;chE=flE=null;halt();travel(0);buildS();save()}
 function newGame(){wipe();mP=P;setMenu(false)}
+$('popt').onclick=()=>pauP(1);$('pbk').onclick=()=>pauP(0);
 $('menu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;({mgo:()=>setMenu(false),mnew:()=>played()?menuP(1):newGame(),mopt:()=>menuP(2),mno:()=>menuP(0),mbk:()=>menuP(0),myes:newGame})[b.id]?.()});
 function menuT(d){T+=d;if(!pal.amb)pal=phase();if(!gnd||!TX.cat)world();P.a=PI+Math.sin(T*.09)*.2;P.p=H*.02+Math.sin(T*.13)*H*.012;catStep(d)}
 // la partita diventa un codice da incollare su un altro dispositivo
@@ -1492,7 +1494,7 @@ function pads(dt){let g=null;try{const l=[...navigator.getGamepads()].filter(q=>
  const lx=dz(ax[0]),ly=dz(ax[1]),rx=dz(ax[2]),ry=dz(ax[3]);pad.b=b;pad.i=g.index;
  if(!pad.on){if(!b.some(Boolean)&&!(lx||ly||rx||ry))return;pad.on=true;pad.k=/sony|dualsense|dualshock|playstation|054c|wireless controller/i.test(g.id)?['✕','○','□','△']:/nintendo|057e|pro controller/i.test(g.id)?['B','A','Y','X']:['A','B','X','Y'];pc=true;document.body.classList.add('pc','gp');hint();keyT()}
  pad.lx=lx+(b[15]?1:0)-(b[14]?1:0);pad.ly=ly+(b[13]?1:0)-(b[12]?1:0);pad.rx=rx;pad.ry=ry;if(b.some((v,i)=>v&&!was[i]))audio();
- if(paused){if(menu&&hit(1))return mPan?menuP(0):0;if(!menu&&(hit(1)||hit(9)))return setPause(false);if(hit(0))return pGo();const y=Math.abs(pad.ly)>.5?Math.sign(pad.ly):0,x=!y&&Math.abs(pad.lx)>.5?Math.sign(pad.lx):0;if(!x&&!y){pad.rep=0;pad.go=false}else if((pad.rep-=dt)<=0){pad.rep=pad.go?.11:.32;pad.go=true;y?pMove(y):pAdj(x)}return}
+ if(paused){if(menu&&hit(1))return mPan?menuP(0):0;if(!menu&&hit(1)&&pPan)return pauP(0);if(!menu&&(hit(1)||hit(9)))return setPause(false);if(hit(0))return pGo();const y=Math.abs(pad.ly)>.5?Math.sign(pad.ly):0,x=!y&&Math.abs(pad.lx)>.5?Math.sign(pad.lx):0;if(!x&&!y){pad.rep=0;pad.go=false}else if((pad.rep-=dt)<=0){pad.rep=pad.go?.11:.32;pad.go=true;y?pMove(y):pAdj(x)}return}
  if(!menu&&!$('off').hidden){if(hit(0)||hit(1)||hit(9))$('off').hidden=true;return}
  if(open){if(hit(1)||hit(9))return show('');if(hit(3)&&NAV.includes(open))return show('');if((hit(4)||hit(5))&&NAV.includes(open))return show(NAV[(NAV.indexOf(open)+(hit(5)?1:NAV.length-1))%NAV.length]);
   if(open=='inv'||open=='ca'){const y=Math.abs(pad.ly)>.5&&Math.abs(pad.ly)>=Math.abs(pad.lx)?Math.sign(pad.ly):0,x=!y&&Math.abs(pad.lx)>.5?Math.sign(pad.lx):0;if(!x&&!y){pad.rep=0;pad.go=false}else if((pad.rep-=dt)<=0){pad.rep=pad.go?.12:.3;pad.go=true;gridMove(x,y)}if(hit(0)){if(!sel)gridMove(0,1);else press()}if(hit(2)){const a=opts()[sel-1]?.dataset.a;if(a)quick(a)}return}
@@ -1719,7 +1721,7 @@ let live=false;const wake=()=>{if(!live){live=true;cv.classList.add('w')}};
 cv.addEventListener('pointerleave',()=>{edge=0;mx=null});
 let whA=0,whT=0;$('scene').addEventListener('wheel',e=>{if(open||paused||cut)return;e.preventDefault();const n=performance.now();if(n-whT>250)whA=0;whT=n;whA+=e.deltaMode?e.deltaY*40:e.deltaY;if(Math.abs(whA)>=40){setSlot(slot+Math.sign(whA));whA=0}},{passive:false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName=='TEXTAREA'&&e.key!='Escape')return;wake();if(!pc){pc=true;document.body.classList.add('pc');hint()}audio();if(e.key=='Escape'){if(e.repeat||performance.now()-pauseAt<350)return;if(menu)return mPan?menuP(0):0;return open?show(''):setPause(!paused)}
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName=='TEXTAREA'&&e.key!='Escape')return;wake();if(!pc){pc=true;document.body.classList.add('pc');hint()}audio();if(e.key=='Escape'){if(e.repeat||performance.now()-pauseAt<350)return;if(menu)return mPan?menuP(0):0;if(paused&&pPan)return pauP(0);return open?show(''):setPause(!paused)}
  if(paused){if(e.target.tagName=='TEXTAREA')return;const a={ArrowDown:1,ArrowUp:-1}[e.code],b={ArrowRight:1,ArrowLeft:-1}[e.code];if(a||b){e.preventDefault();a?pMove(a):pAdj(b)}else if(['KeyE','Enter','Space','KeyP'].includes(e.code)&&!e.repeat&&e.target.tagName!='BUTTON'){e.preventDefault();pGo()}return}if(e.code=='KeyP'&&!e.repeat&&!open)return setPause(true);
  if(e.code=='KeyE'){if(e.repeat)return;e.preventDefault();padOff();if(cut)return use();if(open)return show('');if(st=='catch'){down();held=false;return}if(fade||st=='fight')return;return show('inv')}
  if(e.code=='KeyF'||e.code=='Enter'&&e.target.tagName!='BUTTON'){if(e.repeat)return;e.preventDefault();padOff();if(open&&e.code=='Enter'&&sel)return press();if(open=='sell')return sellAll();if(open=='bac'&&document.querySelector('[data-b=Mgive]'))return msGive();if(open)return show('');if(st=='catch'){down();held=false;return}if(e.code=='KeyF'&&brkOn('k'))return;return use()}
